@@ -471,7 +471,7 @@ $mainXaml = $mainXaml.Replace('В копии: Zapret 1 и 2, TgWsProxy, hosts, D
 $mainXaml = $mainXaml.Replace('Ещё больше .bat стратегий вы можете найти в Telegram-канале ', 'Ещё больше .bat стратегий и обсуждение: ')
 $mainXaml = $mainXaml.Replace('Ещё больше готовых списков доменов вы можете найти в Telegram-канале ', 'Готовые списки доменов и обсуждение: ')
 $mainXaml = $mainXaml.Replace('Не обнаружено ни одного мода. Добавьте мод или скачайте уже существующие в Telegram-канале ', 'Не обнаружено ни одного мода. Предложите мод или найдите обсуждение: ')
-$mainXaml = $mainXaml.Replace('Click="OpenTelegramChannel_Click"', 'NavigateUri="https://github.com/h00042842-rgb/breindpi/issues" RequestNavigate="Hyperlink_RequestNavigate"')
+$mainXaml = $mainXaml.Replace('<Hyperlink Click="OpenTelegramChannel_Click"', '<Hyperlink NavigateUri="https://github.com/h00042842-rgb/breindpi/issues" RequestNavigate="Hyperlink_RequestNavigate"')
 $mainXaml = $mainXaml.Replace('- в комментариях пользователи делятся своими стратегиями.', '- предложения и обсуждения в репозитории.')
 $mainXaml = $mainXaml.Replace('- в комментариях пользователи делятся своими наработками.', '- обсуждайте изменения в репозитории.')
 $mainXaml = $mainXaml.Replace('Text="NetFix на GitHub"', 'Text="Исходный проект NetFix"')
