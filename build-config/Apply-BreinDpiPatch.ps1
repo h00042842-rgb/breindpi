@@ -522,6 +522,14 @@ if ($gameShareMatches.Count -ne 1) {
 }
 $mainXaml = [regex]::Replace($mainXaml, $gameSharePattern, [System.Text.RegularExpressions.MatchEvaluator]{ param($m) $gameShareReplacement }, 1)
 
+# Remove the original NetFix Telegram-channel promotion from settings.
+$telegramSettingsPattern = '(?s)<Border Margin="0,14,0,0" Background="\{StaticResource BrushSurface\}" CornerRadius="20" BorderBrush="\{StaticResource BrushBorder\}" BorderThickness="1" Padding="4">\s*<Grid Margin="10,0,10,0" Height="56">.*?Click="OpenTelegramChannel_Click".*?</Grid>\s*</Border>'
+$telegramSettingsMatches = [regex]::Matches($mainXaml, $telegramSettingsPattern)
+if ($telegramSettingsMatches.Count -ne 1) {
+    throw "Expected one original NetFix Telegram channel settings row, found $($telegramSettingsMatches.Count)."
+}
+$mainXaml = [regex]::Replace($mainXaml, $telegramSettingsPattern, "", 1)
+
 Write-Utf8NoBom $mainXamlPath $mainXaml
 
 # Keep the original NetFix source URL as attribution in the onboarding screen.
