@@ -5,9 +5,9 @@
     "Sha256": "2c82eef9f98308275dac9627353936a4fc398dc8ec0165ecfe097ac6315867b3"
   },
   "Zapret2": {
-    "Version": "2.0.0",
+    "Version": "2.0.0.2",
     "ReleaseDate": "2026-12-30",
-    "Sha256": "b433f29d1a9b0d5e1e62d6a667b5e18e04b159a75cfd32690da2c70e1730acd6"
+    "Sha256": "3cdd8895f2c6454eb5e0ac340aeb91a2117ea55a53bf66405ee31a555926a27e"
   },
   "TgWsProxy": {
     "Version": "1.12.0",
