@@ -25,9 +25,9 @@ function Replace-TextOnce([string]$RelativePath, [string]$OldText, [string]$NewT
         throw "Required source file is missing: $RelativePath"
     }
 
-    $content = [regex]::Replace([System.IO.File]::ReadAllText($path), "\r\n", "\n")
-    $old = [regex]::Replace($OldText, "\r\n", "\n")
-    $new = [regex]::Replace($NewText, "\r\n", "\n")
+    $content = [System.IO.File]::ReadAllText($path).Replace("`r`n", "`n").Replace("`r", "`n")
+    $old = $OldText.Replace("`r`n", "`n").Replace("`r", "`n")
+    $new = $NewText.Replace("`r`n", "`n").Replace("`r", "`n")
     $count = [regex]::Matches($content, [regex]::Escape($old)).Count
     if ($count -ne 1) {
         throw "Patch precondition failed in $RelativePath. Expected one match, found $count."
@@ -41,9 +41,11 @@ function Replace-TextIfPresent([string]$RelativePath, [string]$OldText, [string]
     $path = Get-SourcePath $RelativePath
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { return }
 
-    $content = [System.IO.File]::ReadAllText($path)
-    if ($content.Contains($OldText)) {
-        $content = $content.Replace($OldText, $NewText)
+    $content = [System.IO.File]::ReadAllText($path).Replace("`r`n", "`n").Replace("`r", "`n")
+    $old = $OldText.Replace("`r`n", "`n").Replace("`r", "`n")
+    $new = $NewText.Replace("`r`n", "`n").Replace("`r", "`n")
+    if ($content.Contains($old)) {
+        $content = $content.Replace($old, $new)
         Write-Utf8NoBom $path $content
     }
 }
@@ -339,7 +341,7 @@ Replace-TextOnce "MainWindow/Interface/MainWindow.Settings.cs" '        Settings
 
 # The companion mobile app is an original NetFix promotion and is not part of this fork.
 $faqPath = Get-SourcePath "MainWindow/Interface/MainWindow.Faq.cs"
-$faq = [regex]::Replace([System.IO.File]::ReadAllText($faqPath), "\r\n", "\n")
+$faq = [System.IO.File]::ReadAllText($faqPath).Replace("`r`n", "`n").Replace("`r", "`n")
 $mobileUi = @'
         FaqContainer.Children.Add(FaqGroupHeader("NETFIX MOBILE"));
         FaqContainer.Children.Add(FaqMobileCard());
@@ -449,7 +451,7 @@ Replace-TextOnce "TrayPopup.xaml" 'Text="Выйти из NetFix"' 'Text="Вый�
 # Preserve upstream attribution links, but remove NetFix Mobile promotional UI.
 
 $mainXamlPath = Get-SourcePath "MainWindow.xaml"
-$mainXaml = [regex]::Replace([System.IO.File]::ReadAllText($mainXamlPath), "\r\n", "\n")
+$mainXaml = [System.IO.File]::ReadAllText($mainXamlPath).Replace("`r`n", "`n").Replace("`r", "`n")
 $mainXaml = $mainXaml.Replace('Text="О NETFIX"', 'Text="О BREINDPI"')
 $mainXaml = $mainXaml.Replace('Text="NetFix"', 'Text="BreinDPI"')
 $mainXaml = $mainXaml.Replace('Content="NetFix"', 'Content="BreinDPI"')
@@ -567,7 +569,7 @@ Replace-TextOnce "Services/DnsCatalogService.cs" 'https://raw.githubusercontent.
 Replace-TextOnce "MainWindow/Interface/MainWindow.Onboarding.cs" 'https://github.com/rupleide/BreinDPI' 'https://github.com/rupleide/NetFix'
 
 $onboardingPath = Get-SourcePath "MainWindow/Interface/MainWindow.Onboarding.cs"
-$onboarding = [regex]::Replace([System.IO.File]::ReadAllText($onboardingPath), "\r\n", "\n")
+$onboarding = [System.IO.File]::ReadAllText($onboardingPath).Replace("`r`n", "`n").Replace("`r", "`n")
 $oldMobileOnboarding = @'
         var mobile = new Button
         {
