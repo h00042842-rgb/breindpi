@@ -419,7 +419,7 @@ $newAboutChannel = '<TextBlock Text="BreinDPI поддерживается от�
 if (-not $mainXaml.Contains($oldAboutChannel)) { throw "Original NetFix channel promotion was not found." }
 $mainXaml = $mainXaml.Replace($oldAboutChannel, $newAboutChannel)
 
-$oldAboutMobile = '<TextBlock Text="Есть и NetFix Mobile, для телефонов и Smart TV на Android."'
+$oldAboutMobile = '<TextBlock Text="Есть и NetFix Mobile, для телефонов и Smart TV на Android." FontFamily="{StaticResource FontText}" FontSize="12.5" Foreground="{StaticResource BrushTextSecondary}" TextWrapping="Wrap" LineHeight="17" Margin="0"/>'
 if (-not $mainXaml.Contains($oldAboutMobile)) { throw "Original NetFix Mobile about text was not found." }
 $mainXaml = $mainXaml.Replace($oldAboutMobile, "")
 Write-Utf8NoBom $mainXamlPath $mainXaml
