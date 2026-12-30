@@ -187,13 +187,11 @@ Replace-TextOnce "NetFix.csproj" $hdPhotoCopyBlock ""
 Replace-TextOnce "NetFix.csproj" '    <Resource Include="Assets\Screenshots\hd_phototv.png" />' ""
 Replace-TextOnce "NetFix.csproj" '    <Resource Include="Assets\Screenshots\netfix_mobile_banner.jpg" />' ""
 
-$promoScreenshots = Get-SourcePath "Assets/Screenshots/v1.2.1"
-if (Test-Path -LiteralPath $promoScreenshots) {
-    Remove-Item -LiteralPath $promoScreenshots -Recurse -Force
-}
-$hdPhotoTv = Get-SourcePath "Assets/Screenshots/hd_phototv.png"
-if (Test-Path -LiteralPath $hdPhotoTv) {
-    Remove-Item -LiteralPath $hdPhotoTv -Force
+# The Screenshots folder contained only upstream promotional/readme images. Runtime code
+# no longer references it after removing the mobile banner and its loader.
+$screenshotsDir = Get-SourcePath "Assets/Screenshots"
+if (Test-Path -LiteralPath $screenshotsDir) {
+    Remove-Item -LiteralPath $screenshotsDir -Recurse -Force
 }
 Rename-Item -LiteralPath $projectPath -NewName "BreinDPI.csproj" -Force
 
