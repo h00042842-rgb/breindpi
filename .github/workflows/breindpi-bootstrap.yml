@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   import-and-patch:
@@ -72,3 +73,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Could not create the source import commit." }
           git push origin HEAD:main
           if ($LASTEXITCODE -ne 0) { throw "Could not push the complete BreinDPI source to main." }
+
+      - name: Start Windows x64 build
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run breindpi-build.yml --ref main
+          if ($LASTEXITCODE -ne 0) { throw "Could not dispatch the BreinDPI build workflow." }
