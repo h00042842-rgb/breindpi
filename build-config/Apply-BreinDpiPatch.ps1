@@ -181,6 +181,24 @@ try {
         if ($verifyServiceText.Contains("GITHUB_VERSION_URL=") -or $verifyServiceText.Contains("GITHUB_DOWNLOAD_URL=")) {
             throw "Patched Zapret archive unexpectedly contains Flowseal auto-update URLs."
         }
+
+        $verifyExcludeEntry = $verifyArchive.GetEntry("lists/list-exclude.txt")
+        $verifyExcludeReader = [System.IO.StreamReader]::new($verifyExcludeEntry.Open())
+        try {
+            $verifiedExclusions = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+            foreach ($verifiedLine in $verifyExcludeReader.ReadToEnd().Split([char]10)) {
+                $verifiedDomain = $verifiedLine.Trim()
+                if ($verifiedDomain.Length -gt 0) { [void]$verifiedExclusions.Add($verifiedDomain) }
+            }
+        }
+        finally { $verifyExcludeReader.Dispose() }
+
+        foreach ($domainLine in [System.IO.File]::ReadAllLines($nvidiaDomainFile)) {
+            $requiredDomain = $domainLine.Trim()
+            if ($requiredDomain.Length -gt 0 -and -not $verifiedExclusions.Contains($requiredDomain)) {
+                throw "Patched Zapret archive is missing NVIDIA exclusion: $requiredDomain"
+            }
+        }
     }
     finally {
         $verifyArchive.Dispose()
