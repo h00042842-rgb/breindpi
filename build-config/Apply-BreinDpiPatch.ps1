@@ -133,6 +133,10 @@ Replace-TextOnce "Models/DiagModels.cs" '    public int ZapretGeneration { get; 
 Replace-TextOnce "Services/ZapretPaths.cs" '    public static int Active { get; set; } = GenerationV1;' '    public static int Active { get; set; } = GenerationV2;'
 
 $oldReconcile = @'
+        if (settings.ZapretGeneration == GenerationV2 && !v2Ready && V2FolderLooksDamaged())
+        {
+            QueueNotice($"В Zapret 2 не хватает {BinaryNameFor(GenerationV2)}. Скорее всего, его удалил антивирус. Добавьте {RootV1} в исключения антивируса и переустановите Zapret 2: настройки → «Zapret».");
+        }
         else if (settings.ZapretGeneration == GenerationV2 && !v2Ready)
         {
             settings.ZapretGeneration = GenerationV1;
@@ -144,16 +148,23 @@ $oldReconcile = @'
         }
 '@
 $newReconcile = @'
-        else if (settings.ZapretGeneration == GenerationV2 && !v2Ready && v1Ready)
+        if (settings.ZapretGeneration == GenerationV2 && !v2Ready && v1Ready)
         {
             settings.ZapretGeneration = GenerationV1;
             settings.ZapretPath = ServiceBatFor(GenerationV1);
-            notice = "Zapret 2 не найден на компьютере, включён резервный Zapret 1. Установить Zapret 2 можно в настройках.";
+            notice = "Zapret 2 не найден или повреждён, включён резервный Zapret 1. Переустановить основной Zapret 2 можно в настройках.";
+            QueueNotice(notice);
+        }
+        else if (settings.ZapretGeneration == GenerationV2 && !v2Ready && V2FolderLooksDamaged())
+        {
+            notice = $"В Zapret 2 не хватает {BinaryNameFor(GenerationV2)}. Скорее всего, его удалил антивирус. Добавьте {RootV1} в исключения антивируса и переустановите Zapret 2: настройки → «Zapret».";
             QueueNotice(notice);
         }
         else if (settings.ZapretGeneration == GenerationV2 && !v2Ready)
         {
             settings.ZapretPath = ServiceBatFor(GenerationV2);
+            notice = "Основной Zapret 2.0.0 ещё не установлен. Установите его в настройках → «Zapret».";
+            QueueNotice(notice);
         }
 '@
 Replace-TextOnce "Services/ZapretPaths.cs" $oldReconcile $newReconcile
