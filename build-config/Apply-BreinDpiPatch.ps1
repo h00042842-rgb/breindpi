@@ -282,7 +282,7 @@ Replace-TextOnce "MainWindow/Interface/MainWindow.Settings.cs" '        Settings
 $faqPath = Get-SourcePath "MainWindow/Interface/MainWindow.Faq.cs"
 $faq = [regex]::Replace([System.IO.File]::ReadAllText($faqPath), "\r\n", "\n")
 $mobileUi = @'
-        FaqContainer.Children.Add(FaqGroupHeader("BreinDPI MOBILE"));
+        FaqContainer.Children.Add(FaqGroupHeader("NETFIX MOBILE"));
         FaqContainer.Children.Add(FaqMobileCard());
 
 '@
