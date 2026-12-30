@@ -7,6 +7,7 @@ on:
     paths:
       - "build-config/zapret-breindpi-2.0.0.zip"
       - "build-config/Apply-BreinDpiPatch.ps1"
+      - "build-config/nvidia-exclude.txt"
       - ".github/workflows/breindpi-bootstrap.yml"
   workflow_dispatch:
 
