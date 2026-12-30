@@ -466,6 +466,14 @@ $mainXaml = $mainXaml.Replace('NetFix откроется того же разм�
 $mainXaml = $mainXaml.Replace('Показывает в профиле, что вы в NetFix или в игре', 'Показывает в профиле, что вы в BreinDPI или в игре')
 $mainXaml = $mainXaml.Replace('Выйти из NetFix', 'Выйти из BreinDPI')
 $mainXaml = $mainXaml.Replace('В копии: Zapret 1 и 2, TgWsProxy, hosts, DNS и настройки NetFix.', 'В копии: Zapret 1 и 2, TgWsProxy, hosts, DNS и настройки BreinDPI.')
+
+# Redirect legacy promotional Hyperlinks to this fork's GitHub discussions.
+$mainXaml = $mainXaml.Replace('Ещё больше .bat стратегий вы можете найти в Telegram-канале ', 'Ещё больше .bat стратегий и обсуждение: ')
+$mainXaml = $mainXaml.Replace('Ещё больше готовых списков доменов вы можете найти в Telegram-канале ', 'Готовые списки доменов и обсуждение: ')
+$mainXaml = $mainXaml.Replace('Не обнаружено ни одного мода. Добавьте мод или скачайте уже существующие в Telegram-канале ', 'Не обнаружено ни одного мода. Предложите мод или найдите обсуждение: ')
+$mainXaml = $mainXaml.Replace('Click="OpenTelegramChannel_Click"', 'NavigateUri="https://github.com/h00042842-rgb/breindpi/issues" RequestNavigate="Hyperlink_RequestNavigate"')
+$mainXaml = $mainXaml.Replace('- в комментариях пользователи делятся своими стратегиями.', '- предложения и обсуждения в репозитории.')
+$mainXaml = $mainXaml.Replace('- в комментариях пользователи делятся своими наработками.', '- обсуждайте изменения в репозитории.')
 $mainXaml = $mainXaml.Replace('Text="NetFix на GitHub"', 'Text="Исходный проект NetFix"')
 $mainXaml = $mainXaml.Replace('Text="Поддержать проект"', 'Text="Поддержать rupleide"')
 $mainXaml = $mainXaml.Replace('Content="NetFix"', 'Content="BreinDPI"')
@@ -531,6 +539,29 @@ if ($telegramSettingsMatches.Count -ne 1) {
 $mainXaml = [regex]::Replace($mainXaml, $telegramSettingsPattern, "", 1)
 
 Write-Utf8NoBom $mainXamlPath $mainXaml
+
+# Remove the now-unused handler for the original NetFix Telegram channel.
+$oldTelegramHandler = @'
+    private void OpenTelegramChannel_Click(object s, RoutedEventArgs e)
+    {
+        try {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo {
+                FileName = "https://t.me/NetFixRuBi",
+                UseShellExecute = true
+            });
+        } catch { }
+    }
+
+'@
+Replace-TextOnce "MainWindow.xaml.cs" $oldTelegramHandler ""
+
+# Rich Presence buttons now direct users to BreinDPI, not the upstream Telegram channel.
+Replace-TextOnce "Services/DiscordRpcService.cs" 'new DiscordRPC.Button { Label = "Открыть GitHub", Url = "https://github.com/rupleide/NetFix" },' 'new DiscordRPC.Button { Label = "Открыть BreinDPI", Url = "https://github.com/h00042842-rgb/breindpi" },'
+Replace-TextOnce "Services/DiscordRpcService.cs" 'new DiscordRPC.Button { Label = "Telegram канал", Url = "https://t.me/NetFixRuBi" }' 'new DiscordRPC.Button { Label = "Обсудить BreinDPI", Url = "https://github.com/h00042842-rgb/breindpi/issues" }'
+
+# Keep the built-in DNS preset feed independent from the upstream app repository.
+Replace-TextOnce "Services/DnsCatalogService.cs" 'https://cdn.jsdelivr.net/gh/rupleide/NetFix@main/dns-presets.json' 'https://cdn.jsdelivr.net/gh/h00042842-rgb/breindpi@main/dns-presets.json'
+Replace-TextOnce "Services/DnsCatalogService.cs" 'https://raw.githubusercontent.com/rupleide/NetFix/main/dns-presets.json' 'https://raw.githubusercontent.com/h00042842-rgb/breindpi/main/dns-presets.json'
 
 # Keep the original NetFix source URL as attribution in the onboarding screen.
 Replace-TextOnce "MainWindow/Interface/MainWindow.Onboarding.cs" 'https://github.com/rupleide/BreinDPI' 'https://github.com/rupleide/NetFix'
