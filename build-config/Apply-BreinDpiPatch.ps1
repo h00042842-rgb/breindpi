@@ -278,7 +278,7 @@ $newReconcile = @'
         else if (settings.ZapretGeneration == GenerationV2 && !v2Ready)
         {
             settings.ZapretPath = ServiceBatFor(GenerationV2);
-            notice = "Основной BreinDPI Zapret 2.0.0.1 ещё не установлен. Установите его в настройках → «Zapret».";
+            notice = "Основной BreinDPI Zapret 2.0.0.2 ещё не установлен. Установите его в настройках → «Zapret».";
             QueueNotice(notice);
         }
 '@
