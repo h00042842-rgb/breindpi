@@ -342,15 +342,12 @@ Replace-TextOnce "MainWindow/Interface/MainWindow.Settings.cs" '        Settings
 # The companion mobile app is an original NetFix promotion and is not part of this fork.
 $faqPath = Get-SourcePath "MainWindow/Interface/MainWindow.Faq.cs"
 $faq = [System.IO.File]::ReadAllText($faqPath).Replace("`r`n", "`n").Replace("`r", "`n")
-$mobileUi = @'
-        FaqContainer.Children.Add(FaqGroupHeader("NETFIX MOBILE"));
-        FaqContainer.Children.Add(FaqMobileCard());
-
-'@
-if (-not $faq.Contains($mobileUi)) {
-    throw "Could not locate the original NetFix Mobile promotion in the FAQ."
+$mobilePattern = '(?m)^        FaqContainer\.Children\.Add\(FaqGroupHeader\("NETFIX MOBILE"\)\);\n        FaqContainer\.Children\.Add\(FaqMobileCard\(\)\);\n'
+$mobileCount = [regex]::Matches($faq, $mobilePattern).Count
+if ($mobileCount -ne 1) {
+    throw "Could not locate exactly one original NetFix Mobile promotion in the FAQ. Found $mobileCount."
 }
-$faq = $faq.Replace($mobileUi, "")
+$faq = [regex]::Replace($faq, $mobilePattern, "")
 $faq = $faq.Replace("    private enum FaqView { Home, Section, Search, Mobile }", "    private enum FaqView { Home, Section, Search }")
 
 $oldHelp = @'
