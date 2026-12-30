@@ -88,6 +88,7 @@ try {
     if ($serviceText.Contains("GITHUB_VERSION_URL=") -or $serviceText.Contains("GITHUB_DOWNLOAD_URL=")) {
         throw "The custom Zapret service.bat still contains Flowseal's package updater. Disable it before embedding this archive."
     }
+    if (-not $serviceText.Contains("set "LOCAL_VERSION=2.0.0.1"")) { throw "The custom Zapret package must use the BreinDPI revision version 2.0.0.1." }
     if (-not $serviceText.Contains("Updates for this BreinDPI Zapret package are managed by the BreinDPI application.")) {
         throw "The custom service.bat must show that Zapret package updates are managed by BreinDPI."
     }
@@ -108,7 +109,7 @@ if (-not (Test-Path -LiteralPath $manifestPath)) {
 $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
 if ($null -eq $manifest.Zapret2) {
     $manifest | Add-Member -NotePropertyName Zapret2 -NotePropertyValue ([pscustomobject]@{
-        Version = "2.0.0"
+        Version = "2.0.0.1"
         ReleaseDate = "2026-12-30"
         Sha256 = $zapretHash
     })
@@ -119,7 +120,7 @@ else {
     $manifest.Zapret2.Sha256 = $zapretHash
 }
 Write-Utf8NoBom $manifestPath ($manifest | ConvertTo-Json -Depth 10)
-Write-Host "Embedded Zapret 2.0.0 SHA-256: $zapretHash"
+Write-Host "Embedded BreinDPI Zapret package 2.0.0.1 SHA-256: $zapretHash"
 
 # Include the custom fallback in source control while retaining the other upstream ignore rules.
 $gitIgnorePath = Get-SourcePath ".gitignore"
@@ -173,7 +174,7 @@ $newReconcile = @'
         else if (settings.ZapretGeneration == GenerationV2 && !v2Ready)
         {
             settings.ZapretPath = ServiceBatFor(GenerationV2);
-            notice = "Основной Zapret 2.0.0 ещё не установлен. Установите его в настройках → «Zapret».";
+            notice = "Основной BreinDPI Zapret 2.0.0.1 ещё не установлен. Установите его в настройках → «Zapret».";
             QueueNotice(notice);
         }
 '@
@@ -541,5 +542,5 @@ New-Item -ItemType Directory -Force -Path $installerDir | Out-Null
 Copy-Item -LiteralPath (Get-SourcePath "build-config/BreinDPI.iss") -Destination (Join-Path $installerDir "BreinDPI.iss") -Force
 
 Write-Host "BreinDPI source patch completed."
-Write-Host "Primary Zapret 2.0.0 is embedded at Assets/Fallback/zapret2-fallback.zip."
+Write-Host "Zapret 2.0.0 payload is embedded as BreinDPI package revision 2.0.0.1."
 Write-Host "Zapret 1 remains available as the fallback generation."
