@@ -565,7 +565,7 @@ Replace-TextOnce "Services/DnsCatalogService.cs" 'https://cdn.jsdelivr.net/gh/ru
 Replace-TextOnce "Services/DnsCatalogService.cs" 'https://raw.githubusercontent.com/rupleide/NetFix/main/dns-presets.json' 'https://raw.githubusercontent.com/h00042842-rgb/breindpi/main/dns-presets.json'
 
 # Keep the original NetFix source URL as attribution in the onboarding screen.
-Replace-TextOnce "MainWindow/Interface/MainWindow.Onboarding.cs" 'https://github.com/rupleide/BreinDPI' 'https://github.com/rupleide/NetFix'
+Replace-TextOnce "MainWindow/Interface/MainWindow.Onboarding.cs" 'https://github.com/rupleide/BreinDPI"' 'https://github.com/rupleide/NetFix"'
 
 $onboardingPath = Get-SourcePath "MainWindow/Interface/MainWindow.Onboarding.cs"
 $onboarding = [System.IO.File]::ReadAllText($onboardingPath).Replace("`r`n", "`n").Replace("`r", "`n")
@@ -581,6 +581,7 @@ $oldMobileOnboarding = @'
         p.Children.Add(mobile);
 
 '@
+$oldMobileOnboarding = $oldMobileOnboarding.Replace("`r`n", "`n").Replace("`r", "`n")
 if (-not $onboarding.Contains($oldMobileOnboarding)) {
     throw "Original NetFix Mobile onboarding promotion was not found."
 }
