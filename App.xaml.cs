@@ -92,11 +92,11 @@ public partial class App : Application
         {
         }
 
-        MessageBox.Show(
+        System.Windows.MessageBox.Show(
             "ВНИМАНИЕ! Вы запускаете неофициальный форк программы NetFix. Оригинальный автор (rupleide) не имеет отношения к этой сборке, не гарантирует её безопасность и не оказывает поддержку. Оригинальный чистый NetFix доступен по адресу: github.com/rupleide/NetFix",
             "BreinDPI — уведомление о производной сборке",
-            MessageBoxButton.OK,
-            MessageBoxImage.Warning);
+            System.Windows.MessageBoxButton.OK,
+            System.Windows.MessageBoxImage.Warning);
 
         try
         {
