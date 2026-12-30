@@ -1,0 +1,74 @@
+name: Bootstrap BreinDPI
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "build-config/zapret-breindpi-2.0.0.zip"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-and-patch:
+    name: Import upstream source and apply BreinDPI changes
+    runs-on: windows-latest
+    steps:
+      - name: Checkout BreinDPI bootstrap repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check custom Zapret archive
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:GITHUB_WORKSPACE "build-config\zapret-breindpi-2.0.0.zip"
+          if (-not (Test-Path -LiteralPath $archive)) {
+            throw "Upload build-config/zapret-breindpi-2.0.0.zip before running Bootstrap BreinDPI."
+          }
+
+      - name: Fetch pinned NetFix source snapshot
+        shell: pwsh
+        run: |
+          $upstream = Join-Path $env:RUNNER_TEMP "NetFix-upstream"
+          git clone --filter=blob:none --no-checkout https://github.com/rupleide/NetFix.git $upstream
+          if ($LASTEXITCODE -ne 0) { throw "Could not clone upstream NetFix." }
+
+          git -C $upstream fetch --depth 1 origin be5546b340578aa195ecea2820497d082775b291
+          if ($LASTEXITCODE -ne 0) { throw "Could not fetch the pinned NetFix commit." }
+
+          git -C $upstream checkout --detach be5546b340578aa195ecea2820497d082775b291
+          if ($LASTEXITCODE -ne 0) { throw "Could not check out the pinned NetFix commit." }
+
+          "Pinned upstream source: be5546b340578aa195ecea2820497d082775b291" | Write-Host
+
+      - name: Copy complete upstream source into this repository
+        shell: pwsh
+        run: |
+          $upstream = Join-Path $env:RUNNER_TEMP "NetFix-upstream"
+          robocopy $upstream $env:GITHUB_WORKSPACE /E /COPY:DAT /DCOPY:DAT /R:2 /W:2 /XD ".git"
+          if ($LASTEXITCODE -ge 8) {
+            throw "Robocopy failed with exit code $LASTEXITCODE."
+          }
+
+      - name: Apply BreinDPI integration
+        shell: pwsh
+        run: |
+          $patch = Join-Path $env:GITHUB_WORKSPACE "build-config\Apply-BreinDpiPatch.ps1"
+          $archive = Join-Path $env:GITHUB_WORKSPACE "build-config\zapret-breindpi-2.0.0.zip"
+          & $patch -SourceRoot $env:GITHUB_WORKSPACE -CustomZapretArchive $archive
+          if ($LASTEXITCODE -ne 0) { throw "BreinDPI patch script failed." }
+
+      - name: Commit complete modified source to main
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "chore(import): add NetFix source and BreinDPI Zapret integration"
+          if ($LASTEXITCODE -ne 0) { throw "Could not create the source import commit." }
+          git push origin HEAD:main
+          if ($LASTEXITCODE -ne 0) { throw "Could not push the complete BreinDPI source to main." }
