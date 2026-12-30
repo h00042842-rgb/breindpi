@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - "build-config/zapret-breindpi-2.0.0.zip"
+      - "build-config/Apply-BreinDpiPatch.ps1"
+      - ".github/workflows/breindpi-bootstrap.yml"
   workflow_dispatch:
 
 permissions:
@@ -63,7 +65,7 @@ jobs:
           $patch = Join-Path $env:GITHUB_WORKSPACE "build-config\Apply-BreinDpiPatch.ps1"
           $archive = Join-Path $env:GITHUB_WORKSPACE "build-config\zapret-breindpi-2.0.0.zip"
           & $patch -SourceRoot $env:GITHUB_WORKSPACE -CustomZapretArchive $archive
-          if ($LASTEXITCODE -ne 0) { throw "BreinDPI patch script failed." }
+          if (-not $?) { throw "BreinDPI patch script failed." }
 
       - name: Commit complete modified source to main
         shell: pwsh
