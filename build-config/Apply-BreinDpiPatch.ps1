@@ -305,7 +305,9 @@ foreach ($file in @(
     "MainWindow/Network/MainWindow.Report.cs",
     "TrayPopup.xaml.cs",
     "Views/UpdateWindow.xaml.cs",
-    "MainWindow/Interface/MainWindow.Onboarding.cs"
+    "MainWindow/Interface/MainWindow.Onboarding.cs",
+    "Services/AdminRights.cs",
+    "Services/SiteProbe.cs"
 )) {
     Replace-ProductNameInStringLiterals $file
 }
