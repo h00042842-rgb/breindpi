@@ -388,7 +388,6 @@ Replace-TextOnce "TrayPopup.xaml" 'Text="Открыть NetFix"' 'Text="Откр
 Replace-TextOnce "TrayPopup.xaml" 'Text="Выйти из NetFix"' 'Text="Выйти из BreinDPI"'
 
 # Preserve upstream attribution links, but remove NetFix Mobile promotional UI.
-Replace-TextOnce "Views/UpdateWindow.xaml.cs" '    private const string ReleasesUrl = "https://github.com/rupleide/BreinDPI/releases";' '    private const string ReleasesUrl = "https://github.com/h00042842-rgb/breindpi/releases";'
 
 $mainXamlPath = Get-SourcePath "MainWindow.xaml"
 $mainXaml = [regex]::Replace([System.IO.File]::ReadAllText($mainXamlPath), "\r\n", "\n")
