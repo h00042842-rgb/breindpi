@@ -313,6 +313,27 @@ foreach ($file in @(
     Replace-ProductNameInStringLiterals $file
 }
 
+# Replace original NetFix Telegram-channel promotions in the Mods area with this fork's GitHub support.
+$oldModsHomeHelp = @'
+        help.Children.Add(FaqLinkRow("TelegramLogoIcon", "Ещё моды - в Telegram-канале NetFix", "Пользователи делятся рабочими стратегиями и списками",
+            () => OpenTelegramChannel_Click(this, new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent))));
+'@
+$newModsHomeHelp = @'
+        help.Children.Add(FaqLinkRow("GitHubMarkIcon", "Предложить мод или стратегию", "Сообщить о рабочем варианте в BreinDPI",
+            () => OpenUrl("https://github.com/h00042842-rgb/breindpi/issues")));
+'@
+Replace-TextOnce "MainWindow/Mods/MainWindow.Mods.cs" $oldModsHomeHelp $newModsHomeHelp
+
+$oldModsMore = @'
+        more.Children.Add(FaqLinkRow("TelegramLogoIcon", $"{moreTitle} - в Telegram-канале NetFix", "В комментариях пользователи делятся модами",
+            () => OpenTelegramChannel_Click(this, new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent))));
+'@
+$newModsMore = @'
+        more.Children.Add(FaqLinkRow("GitHubMarkIcon", $"Предложить: {moreTitle.ToLowerInvariant()}", "Сообщить о новых вариантах в репозитории BreinDPI",
+            () => OpenUrl("https://github.com/h00042842-rgb/breindpi/issues")));
+'@
+Replace-TextOnce "MainWindow/Mods/MainWindow.Mods.cs" $oldModsMore $newModsMore
+
 # About panel carries the required permanent fork marker.
 Replace-TextOnce "MainWindow/Interface/MainWindow.Settings.cs" '        SettingsAppVersionText.Text = $"BreinDPI {AppVersion.Current}";' '        SettingsAppVersionText.Text = $"BreinDPI {AppVersion.Current}\n(fork of NetFix by rupleide)";'
 
@@ -501,13 +522,6 @@ if ($gameShareMatches.Count -ne 1) {
 }
 $mainXaml = [regex]::Replace($mainXaml, $gameSharePattern, [System.Text.RegularExpressions.MatchEvaluator]{ param($m) $gameShareReplacement }, 1)
 
-# Remove the original NetFix Telegram channel promotion from settings.
-$telegramSettingsPattern = '(?s)<Border Margin="0,14,0,0" Background="\{StaticResource BrushSurface\}" CornerRadius="20" BorderBrush="\{StaticResource BrushBorder\}" BorderThickness="1" Padding="4">\s*<Grid Margin="10,0,10,0" Height="56">.*?Click="OpenTelegramChannel_Click".*?</Grid>\s*</Border>'
-$telegramSettingsMatches = [regex]::Matches($mainXaml, $telegramSettingsPattern)
-if ($telegramSettingsMatches.Count -ne 1) {
-    throw "Expected one original NetFix Telegram channel settings row, found $($telegramSettingsMatches.Count)."
-}
-$mainXaml = [regex]::Replace($mainXaml, $telegramSettingsPattern, "", 1)
 Write-Utf8NoBom $mainXamlPath $mainXaml
 
 # Keep the original NetFix source URL as attribution in the onboarding screen.
