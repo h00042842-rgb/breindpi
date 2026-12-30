@@ -356,6 +356,7 @@ $oldHelp = @'
         help.Children.Add(FaqLinkRow("GitHubMarkIcon", "Создать обращение на GitHub BreinDPI", "Опишите проблему или предложите идею",
             () => OpenUrl("https://github.com/rupleide/BreinDPI/issues")));
 '@
+$oldHelp = $oldHelp.Replace("`r`n", "`n").Replace("`r", "`n")
 $newHelp = @'
         help.Children.Add(FaqLinkRow("GitHubMarkIcon", "Сообщить о проблеме в BreinDPI", "Опишите проблему или предложите улучшение",
             () => OpenUrl("https://github.com/h00042842-rgb/breindpi/issues")));
@@ -387,6 +388,7 @@ $openTelegram = @'
     }
 
 '@
+$openTelegram = $openTelegram.Replace("`r`n", "`n").Replace("`r", "`n")
 $faq = $faq.Replace($openTelegram, "")
 Write-Utf8NoBom $faqPath $faq
 
