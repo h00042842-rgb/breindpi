@@ -217,7 +217,11 @@ $screenshotsDir = Get-SourcePath "Assets/Screenshots"
 if (Test-Path -LiteralPath $screenshotsDir) {
     Remove-Item -LiteralPath $screenshotsDir -Recurse -Force
 }
-Rename-Item -LiteralPath $projectPath -NewName "BreinDPI.csproj" -Force
+$projectTarget = Get-SourcePath "BreinDPI.csproj"
+if (Test-Path -LiteralPath $projectTarget) {
+    Remove-Item -LiteralPath $projectTarget -Force
+}
+Rename-Item -LiteralPath $projectPath -NewName "BreinDPI.csproj"
 
 $solutionPath = Get-SourcePath "NetFix.sln"
 $solution = [System.IO.File]::ReadAllText($solutionPath)
@@ -228,7 +232,11 @@ if (-not $solution.Contains('"BreinDPI", "BreinDPI.csproj"')) {
     throw "Could not update the solution project identity."
 }
 Write-Utf8NoBom $solutionPath $solution
-Rename-Item -LiteralPath $solutionPath -NewName "BreinDPI.sln" -Force
+$solutionTarget = Get-SourcePath "BreinDPI.sln"
+if (Test-Path -LiteralPath $solutionTarget) {
+    Remove-Item -LiteralPath $solutionTarget -Force
+}
+Rename-Item -LiteralPath $solutionPath -NewName "BreinDPI.sln"
 
 # Set a new assembly GUID/Application identity.
 $propertiesDir = Get-SourcePath "Properties"
