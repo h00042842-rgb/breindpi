@@ -392,6 +392,21 @@ Replace-TextOnce "TrayPopup.xaml" 'Text="Выйти из NetFix"' 'Text="Вый�
 $mainXamlPath = Get-SourcePath "MainWindow.xaml"
 $mainXaml = [regex]::Replace([System.IO.File]::ReadAllText($mainXamlPath), "\r\n", "\n")
 $mainXaml = $mainXaml.Replace('Text="О NETFIX"', 'Text="О BREINDPI"')
+$mainXaml = $mainXaml.Replace('Text="NetFix"', 'Text="BreinDPI"')
+$mainXaml = $mainXaml.Replace('Content="NetFix"', 'Content="BreinDPI"')
+$mainXaml = $mainXaml.Replace('Text="  by rupleide"', 'Text="  (fork of NetFix by rupleide)"')
+$mainXaml = $mainXaml.Replace('Выбери встроенный трек NetFix или свой уровень', 'Выбери встроенный трек BreinDPI или свой уровень')
+$mainXaml = $mainXaml.Replace('ТРЕКИ NETFIX', 'ТРЕКИ BREINDPI')
+$mainXaml = $mainXaml.Replace('В NetFix нет встроенного VPN!', 'В BreinDPI нет встроенного VPN!')
+$mainXaml = $mainXaml.Replace('Играй карты osu!mania в NetFix', 'Играй карты osu!mania в BreinDPI')
+$mainXaml = $mainXaml.Replace('NetFix работает только с режимом ', 'BreinDPI работает только с режимом ')
+$mainXaml = $mainXaml.Replace('Запускать NetFix вместе с Windows', 'Запускать BreinDPI вместе с Windows')
+$mainXaml = $mainXaml.Replace('Для смены NetFix перезапустится', 'Для смены BreinDPI перезапустится')
+$mainXaml = $mainXaml.Replace('Обновлять NetFix автоматически', 'Обновлять BreinDPI автоматически')
+$mainXaml = $mainXaml.Replace('NetFix откроется того же размера и на том же месте', 'BreinDPI откроется того же размера и на том же месте')
+$mainXaml = $mainXaml.Replace('Показывает в профиле, что вы в NetFix или в игре', 'Показывает в профиле, что вы в BreinDPI или в игре')
+$mainXaml = $mainXaml.Replace('Выйти из NetFix', 'Выйти из BreinDPI')
+$mainXaml = $mainXaml.Replace('В копии: Zapret 1 и 2, TgWsProxy, hosts, DNS и настройки NetFix.', 'В копии: Zapret 1 и 2, TgWsProxy, hosts, DNS и настройки BreinDPI.')
 $mainXaml = $mainXaml.Replace('Text="NetFix на GitHub"', 'Text="Исходный проект NetFix"')
 $mainXaml = $mainXaml.Replace('Text="Поддержать проект"', 'Text="Поддержать rupleide"')
 $mainXaml = $mainXaml.Replace('Content="NetFix"', 'Content="BreinDPI"')
@@ -422,6 +437,39 @@ $mainXaml = $mainXaml.Replace($oldAboutChannel, $newAboutChannel)
 $oldAboutMobile = '<TextBlock Text="Есть и NetFix Mobile, для телефонов и Smart TV на Android." FontFamily="{StaticResource FontText}" FontSize="12.5" Foreground="{StaticResource BrushTextSecondary}" TextWrapping="Wrap" LineHeight="17" Margin="0"/>'
 if (-not $mainXaml.Contains($oldAboutMobile)) { throw "Original NetFix Mobile about text was not found." }
 $mainXaml = $mainXaml.Replace($oldAboutMobile, "")
+
+# Replace the original NetFix Telegram promotion in the music game with neutral import guidance.
+$gameSharePattern = '(?s)<Border Background="\{DynamicResource Nb_FF0F1419\}" CornerRadius="6" Padding="10,8"\s+BorderBrush="\{DynamicResource Nb_FF3B82F6\}" BorderThickness="1" Opacity="0.8">\s*<Grid>.*?</Grid>\s*</Border>'
+$gameShareReplacement = @'
+                                                     <Border Background="{DynamicResource Nb_FF0F1419}" CornerRadius="6" Padding="10,8"
+                                                             BorderBrush="{DynamicResource Nb_FF3B82F6}" BorderThickness="1" Opacity="0.8">
+                                                         <Grid>
+                                                             <Grid.ColumnDefinitions>
+                                                                 <ColumnDefinition Width="Auto"/>
+                                                                 <ColumnDefinition Width="*"/>
+                                                             </Grid.ColumnDefinitions>
+                                                             <Path Grid.Column="0" Data="{StaticResource LucideInfo}"
+                                                                   Stroke="{DynamicResource Nb_FF3B82F6}" StrokeThickness="2" Width="14" Height="14"
+                                                                   Stretch="Uniform" Margin="0,2,8,0" VerticalAlignment="Top"/>
+                                                             <TextBlock Grid.Column="1" FontFamily="Segoe UI" FontSize="11" Foreground="{DynamicResource Nb_FFAAAAAA}"
+                                                                        TextWrapping="Wrap" LineHeight="16"
+                                                                        Text="Обменивайтесь ZIP/RAR-архивами с пользовательскими уровнями с друзьями. Для загрузки полученного архива используйте кнопку «Загрузить трек»."/>
+                                                         </Grid>
+                                                     </Border>
+'@
+$gameShareMatches = [regex]::Matches($mainXaml, $gameSharePattern)
+if ($gameShareMatches.Count -ne 1) {
+    throw "Expected one original NetFix music-game Telegram promotion, found $($gameShareMatches.Count)."
+}
+$mainXaml = [regex]::Replace($mainXaml, $gameSharePattern, [System.Text.RegularExpressions.MatchEvaluator]{ param($m) $gameShareReplacement }, 1)
+
+# Remove the original NetFix Telegram channel promotion from settings.
+$telegramSettingsPattern = '(?s)<Border Margin="0,14,0,0" Background="\{StaticResource BrushSurface\}" CornerRadius="20" BorderBrush="\{StaticResource BrushBorder\}" BorderThickness="1" Padding="4">\s*<Grid Margin="10,0,10,0" Height="56">.*?Click="OpenTelegramChannel_Click".*?</Grid>\s*</Border>'
+$telegramSettingsMatches = [regex]::Matches($mainXaml, $telegramSettingsPattern)
+if ($telegramSettingsMatches.Count -ne 1) {
+    throw "Expected one original NetFix Telegram channel settings row, found $($telegramSettingsMatches.Count)."
+}
+$mainXaml = [regex]::Replace($mainXaml, $telegramSettingsPattern, "", 1)
 Write-Utf8NoBom $mainXamlPath $mainXaml
 
 # Keep the original NetFix source URL as attribution in the onboarding screen.
