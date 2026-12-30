@@ -128,6 +128,17 @@ Write-Host "Embedded BreinDPI Zapret package 2.0.0.1 SHA-256: $zapretHash"
 $gitIgnorePath = Get-SourcePath ".gitignore"
 $gitIgnore = [System.IO.File]::ReadAllText($gitIgnorePath)
 $gitIgnore = [regex]::Replace($gitIgnore, '(?m)^Assets/Fallback/zapret2-fallback\.zip\r?\n', '')
+
+# The upstream Visual Studio ignore rule Backup*/ also matches the source-code folder MainWindow/Backups.
+# Explicitly unignore this application source folder so its partial classes are committed and compiled.
+if (-not $gitIgnore.Contains('!MainWindow/Backups/')) {
+    $gitIgnore += @"
+
+# Keep the application's backup UI source files; this is not a generated backup folder.
+!MainWindow/Backups/
+!MainWindow/Backups/**
+"@
+}
 Write-Utf8NoBom $gitIgnorePath $gitIgnore
 
 # The app's Zapret 2 version picker now exposes only the bundled BreinDPI build.
