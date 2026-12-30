@@ -380,3 +380,7 @@ Assets/Fallback/tgwsproxy-fallback.exe
 /KNOWN_BUGS.md
 /opencode.json
 /Tools/
+
+# Keep the application's backup UI source files; this is not a generated backup folder.
+!MainWindow/Backups/
+!MainWindow/Backups/**
