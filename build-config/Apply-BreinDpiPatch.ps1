@@ -178,7 +178,23 @@ Replace-TextOnce "NetFix.csproj" "<Version>1.2.1</Version>" "<Version>1.0.0</Ver
 Replace-TextOnce "NetFix.csproj" "<AssemblyVersion>1.2.1.0</AssemblyVersion>" "<AssemblyVersion>1.0.0.0</AssemblyVersion>"
 Replace-TextOnce "NetFix.csproj" "<FileVersion>1.2.1.0</FileVersion>" "<FileVersion>1.0.0.0</FileVersion>"
 Replace-TextOnce "NetFix.csproj" "<Copyright>© 2024-2026 rupleide</Copyright>" "<Copyright>BreinDPI modifications; original NetFix copyright remains with rupleide</Copyright>"
-Replace-TextIfPresent "NetFix.csproj" '    <Resource Include="Assets\Screenshots\netfix_mobile_banner.jpg" />' ""
+$hdPhotoCopyBlock = @'
+    <None Include="Assets\Screenshots\hd_phototv.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+'@
+Replace-TextOnce "NetFix.csproj" $hdPhotoCopyBlock ""
+Replace-TextOnce "NetFix.csproj" '    <Resource Include="Assets\Screenshots\hd_phototv.png" />' ""
+Replace-TextOnce "NetFix.csproj" '    <Resource Include="Assets\Screenshots\netfix_mobile_banner.jpg" />' ""
+
+$promoScreenshots = Get-SourcePath "Assets/Screenshots/v1.2.1"
+if (Test-Path -LiteralPath $promoScreenshots) {
+    Remove-Item -LiteralPath $promoScreenshots -Recurse -Force
+}
+$hdPhotoTv = Get-SourcePath "Assets/Screenshots/hd_phototv.png"
+if (Test-Path -LiteralPath $hdPhotoTv) {
+    Remove-Item -LiteralPath $hdPhotoTv -Force
+}
 Rename-Item -LiteralPath $projectPath -NewName "BreinDPI.csproj" -Force
 
 $solutionPath = Get-SourcePath "NetFix.sln"
