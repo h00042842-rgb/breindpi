@@ -88,7 +88,7 @@ try {
     if ($serviceText.Contains("GITHUB_VERSION_URL=") -or $serviceText.Contains("GITHUB_DOWNLOAD_URL=")) {
         throw "The custom Zapret service.bat still contains Flowseal's package updater. Disable it before embedding this archive."
     }
-    if (-not $serviceText.Contains("set "LOCAL_VERSION=2.0.0.1"")) { throw "The custom Zapret package must use the BreinDPI revision version 2.0.0.1." }
+    if (-not $serviceText.Contains('set "LOCAL_VERSION=2.0.0.1"')) { throw "The custom Zapret package must use the BreinDPI revision version 2.0.0.1." }
     if (-not $serviceText.Contains("Updates for this BreinDPI Zapret package are managed by the BreinDPI application.")) {
         throw "The custom service.bat must show that Zapret package updates are managed by BreinDPI."
     }
