@@ -270,7 +270,7 @@ foreach ($file in @(
     "MainWindow/Network/MainWindow.Report.cs",
     "TrayPopup.xaml.cs",
     "Views/UpdateWindow.xaml.cs",
-    "TrayPopup.xaml"
+    "MainWindow/Interface/MainWindow.Onboarding.cs"
 )) {
     Replace-ProductNameInStringLiterals $file
 }
@@ -381,6 +381,72 @@ $font.Dispose()
 $borderPen.Dispose()
 $graphics.Dispose()
 $bitmap.Dispose()
+
+# Correctly brand the tray popup without changing its WPF namespace declarations.
+Replace-TextOnce "TrayPopup.xaml" '<Run Text="NetFix" FontSize="15"' '<Run Text="BreinDPI" FontSize="15"'
+Replace-TextOnce "TrayPopup.xaml" 'Text="Открыть NetFix"' 'Text="Открыть BreinDPI"'
+Replace-TextOnce "TrayPopup.xaml" 'Text="Выйти из NetFix"' 'Text="Выйти из BreinDPI"'
+
+# Preserve upstream attribution links, but remove NetFix Mobile promotional UI.
+Replace-TextOnce "Views/UpdateWindow.xaml.cs" '    private const string ReleasesUrl = "https://github.com/rupleide/BreinDPI/releases";' '    private const string ReleasesUrl = "https://github.com/h00042842-rgb/breindpi/releases";'
+
+$mainXamlPath = Get-SourcePath "MainWindow.xaml"
+$mainXaml = [regex]::Replace([System.IO.File]::ReadAllText($mainXamlPath), "\r\n", "\n")
+$mainXaml = $mainXaml.Replace('Text="О NETFIX"', 'Text="О BREINDPI"')
+$mainXaml = $mainXaml.Replace('Text="NetFix на GitHub"', 'Text="Исходный проект NetFix"')
+$mainXaml = $mainXaml.Replace('Text="Поддержать проект"', 'Text="Поддержать rupleide"')
+$mainXaml = $mainXaml.Replace('Content="NetFix"', 'Content="BreinDPI"')
+$mainXaml = $mainXaml.Replace('TextBlock x:Name="SettingsAppVersionText" Text="NetFix"', 'TextBlock x:Name="SettingsAppVersionText" Text="BreinDPI"')
+
+$mobileRowPattern = '(?s)<Button[^>]*Click="LinkNetFixMobile_Click">.*?</Button>\s*<Border Height="1" Background="\{DynamicResource Nb_14FFFFFF\}" Margin="10,0,10,0"/>'
+$mobileRowMatches = [regex]::Matches($mainXaml, $mobileRowPattern)
+if ($mobileRowMatches.Count -ne 1) {
+    throw "Expected one NetFix Mobile settings row, found $($mobileRowMatches.Count)."
+}
+$mainXaml = [regex]::Replace($mainXaml, $mobileRowPattern, "", 1)
+
+$oldAboutOriginal = '<TextBlock Text="NetFix сделал rupleide, чтобы обход блокировок на Windows настраивался в пару нажатий. Интерфейс, логика и дизайн - авторская работа."'
+$newAboutOriginal = '<TextBlock Text="Оригинальный NetFix разработан rupleide. BreinDPI является неофициальной производной сборкой; изменения и исходный код опубликованы в отдельном репозитории."'
+if (-not $mainXaml.Contains($oldAboutOriginal)) { throw "Original NetFix attribution text was not found." }
+$mainXaml = $mainXaml.Replace($oldAboutOriginal, $newAboutOriginal)
+
+$oldAboutZapret = '<TextBlock Text="Zapret и TgWsProxy - инструменты разработчика Flowseal. NetFix не претендует на их авторство и использует их как основу: заслуга обхода блокировок принадлежит ему."'
+$newAboutZapret = '<TextBlock Text="Zapret и TgWsProxy - сторонние инструменты разработчика Flowseal. Основной движок BreinDPI - пользовательская сборка Zapret 2.0.0; исходный Zapret 1 сохранён как резервный вариант."'
+if (-not $mainXaml.Contains($oldAboutZapret)) { throw "Original third-party attribution text was not found." }
+$mainXaml = $mainXaml.Replace($oldAboutZapret, $newAboutZapret)
+
+$oldAboutChannel = '<TextBlock Text="В Telegram-канале @NetFixRuBi выходят новые обходы и новости об обновлениях Zapret, TgWsProxy и NetFix."'
+$newAboutChannel = '<TextBlock Text="BreinDPI поддерживается отдельно от оригинального NetFix. Исходный код и обновления этой сборки публикуются в репозитории GitHub."'
+if (-not $mainXaml.Contains($oldAboutChannel)) { throw "Original NetFix channel promotion was not found." }
+$mainXaml = $mainXaml.Replace($oldAboutChannel, $newAboutChannel)
+
+$oldAboutMobile = '<TextBlock Text="Есть и NetFix Mobile, для телефонов и Smart TV на Android."'
+if (-not $mainXaml.Contains($oldAboutMobile)) { throw "Original NetFix Mobile about text was not found." }
+$mainXaml = $mainXaml.Replace($oldAboutMobile, "")
+Write-Utf8NoBom $mainXamlPath $mainXaml
+
+# Keep the original NetFix source URL as attribution in the onboarding screen.
+Replace-TextOnce "MainWindow/Interface/MainWindow.Onboarding.cs" 'https://github.com/rupleide/BreinDPI' 'https://github.com/rupleide/NetFix'
+
+$onboardingPath = Get-SourcePath "MainWindow/Interface/MainWindow.Onboarding.cs"
+$onboarding = [regex]::Replace([System.IO.File]::ReadAllText($onboardingPath), "\r\n", "\n")
+$oldMobileOnboarding = @'
+        var mobile = new Button
+        {
+            Style = (Style)FindResource("TextLinkButton"),
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Margin = new Thickness(0, 8, 0, 0),
+            Content = "BreinDPI Mobile для Android на GitHub"
+        };
+        mobile.Click += (_, _) => OpenUrl("https://github.com/rupleide/BreinDPIMobile");
+        p.Children.Add(mobile);
+
+'@
+if (-not $onboarding.Contains($oldMobileOnboarding)) {
+    throw "Original NetFix Mobile onboarding promotion was not found."
+}
+$onboarding = $onboarding.Replace($oldMobileOnboarding, "")
+Write-Utf8NoBom $onboardingPath $onboarding
 
 # Preserve upstream notices and the additional fork terms in the repository.
 Copy-Item -LiteralPath (Get-SourcePath "build-config/README.md") -Destination (Get-SourcePath "README.md") -Force
