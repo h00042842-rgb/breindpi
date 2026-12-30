@@ -1,0 +1,22 @@
+BreinDPI (fork of NetFix by rupleide)
+
+This is an unofficial derivative of NetFix.
+Original project and copyright: https://github.com/rupleide/NetFix
+Original author: rupleide (https://github.com/rupleide)
+
+BreinDPI-specific changes:
+- The default Zapret 2 payload is the custom 2.0.0 archive supplied for this project.
+- The upstream Zapret 1 option is retained as a fallback.
+- The BreinDPI application identity, build workflow and updater are maintained in this repository.
+
+Third-party components:
+- NetFix application source: rupleide, GPL-3.0; original attribution and upstream additional terms are retained.
+- Zapret: Flowseal (https://github.com/Flowseal); third-party component, see its own license and notices.
+- TgWsProxy: Flowseal (https://github.com/Flowseal); third-party component, see its own license and notices.
+- Lucide icons: Lucide Icons and Contributors, ISC License (https://lucide.dev), see Assets/Licenses/Lucide-LICENSE.txt.
+- UI sounds SND (Sine, Piano, Industrial): DENTSU INC. / STARRYWORKS inc. and credited sound designers (Yasuhiro Tsuchiya, Ayako Taniguchi, INDUSTRIAL JP), free for commercial and non-commercial use, https://snd.dev.
+- Interface Sounds: Kenney (https://www.kenney.nl), CC0 1.0, see Assets/Licenses/Kenney-InterfaceSounds-LICENSE.txt.
+- UI SFX sounds (Minimal, Soft, Glass): Yuki Capital, CC0 1.0 (https://github.com/romainsimon/uisfx), converted to WAV, see Assets/Licenses/UISFX-LICENSE-AUDIO.txt.
+- Unbounded font: SIL Open Font License 1.1 (https://github.com/googlefonts/unbounded), see Assets/Licenses/Unbounded-OFL.txt.
+
+The custom Zapret archive is distributed as a separate third-party payload. Its original authorship is not claimed by the BreinDPI project.
