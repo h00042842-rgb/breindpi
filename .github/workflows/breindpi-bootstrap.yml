@@ -15,6 +15,11 @@ permissions:
   contents: write
   actions: write
 
+# Only one Bootstrap may rewrite the imported source tree at a time.
+concurrency:
+  group: breindpi-bootstrap-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   import-and-patch:
     name: Import upstream source and apply BreinDPI changes
@@ -73,6 +78,13 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Rebase the working tree onto the latest main before committing, preventing stale concurrent Bootstrap pushes.
+          git fetch origin main
+          if ($LASTEXITCODE -ne 0) { throw "Could not fetch the latest main branch." }
+          git reset --mixed origin/main
+          if ($LASTEXITCODE -ne 0) { throw "Could not synchronize the Bootstrap working tree with main." }
+
           git add -A
           git add -f MainWindow/Backups
           git status --short
