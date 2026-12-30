@@ -407,6 +407,10 @@ Replace-TextOnce "TrayPopup.xaml" '<Run Text="NetFix" FontSize="15"' '<Run Text=
 Replace-TextOnce "TrayPopup.xaml" 'Text="Открыть NetFix"' 'Text="Открыть BreinDPI"'
 Replace-TextOnce "TrayPopup.xaml" 'Text="Выйти из NetFix"' 'Text="Выйти из BreinDPI"'
 
+# Brand the separate update window while leaving its WPF class namespace unchanged.
+Replace-TextOnce "Views/UpdateWindow.xaml" 'Title="Обновление NetFix"' 'Title="Обновление BreinDPI"'
+Replace-TextOnce "Views/UpdateWindow.xaml" '<Run Text="NetFix" FontSize="19"' '<Run Text="BreinDPI" FontSize="19"'
+
 # Preserve upstream attribution links, but remove NetFix Mobile promotional UI.
 
 $mainXamlPath = Get-SourcePath "MainWindow.xaml"
